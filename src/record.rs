@@ -16,7 +16,7 @@
 //! - [`crate::store`] retains records and returns snapshots.
 //! - [`crate::viewer`] renders records into [`ratatui`] widgets.
 
-use chrono::{DateTime, Local};
+use jiff::ZonedDateTime;
 use tracing::{Metadata, span};
 
 use crate::Timing;
@@ -49,8 +49,8 @@ pub struct EventRecord {
     /// leave gaps in later snapshots.
     pub id: EventId,
 
-    /// Wall-clock time at capture.
-    pub timestamp: DateTime<Local>,
+    /// Wall-clock time at capture, in the system time zone.
+    pub timestamp: ZonedDateTime,
 
     /// Event level.
     pub level: Level,
@@ -92,7 +92,7 @@ impl EventRecord {
     ) -> Self {
         Self {
             id,
-            timestamp: Local::now(),
+            timestamp: ZonedDateTime::now(),
             level: (*metadata.level()).into(),
             target: metadata.target().to_owned(),
             module_path: metadata.module_path().map(str::to_owned),
@@ -121,14 +121,14 @@ pub struct SpanRecord {
     /// Parent span identifier, if this span was created inside another span.
     pub parent_id: Option<SpanId>,
 
-    /// Wall-clock time at span creation.
-    pub start_time: DateTime<Local>,
+    /// Wall-clock time at span creation, in the system time zone.
+    pub start_time: ZonedDateTime,
 
-    /// Wall-clock time when the span closed.
+    /// Wall-clock time when the span closed, in the system time zone.
     ///
     /// `None` means the span was still open at the time of the snapshot or the
     /// close event had not reached the store.
-    pub close_time: Option<DateTime<Local>>,
+    pub close_time: Option<ZonedDateTime>,
 
     /// Latest timing data recorded for the span.
     ///
@@ -172,7 +172,7 @@ impl SpanRecord {
         Self {
             id: id.into_u64(),
             parent_id,
-            start_time: Local::now(),
+            start_time: ZonedDateTime::now(),
             close_time: None,
             timing,
             level: (*metadata.level()).into(),
@@ -186,7 +186,7 @@ impl SpanRecord {
     }
 
     pub(crate) fn close(&mut self) {
-        self.close_time = Some(Local::now());
+        self.close_time = Some(ZonedDateTime::now());
     }
 }
 

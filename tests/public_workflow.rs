@@ -176,7 +176,7 @@ fn viewer_uses_compact_default_ordering_without_span_context() {
 
     let expected_timestamp = store.snapshot().events[0]
         .timestamp
-        .format("%H:%M:%S%.3f")
+        .strftime("%H:%M:%S%.3f")
         .to_string();
     let mut viewer = TraceViewer::new(store);
     let rendered = render_viewer(&mut viewer, 140, 3);
@@ -244,7 +244,7 @@ fn viewer_supports_configured_timestamp_formats() {
         first_non_empty_row(&rendered).starts_with(
             &event
                 .timestamp
-                .format("%Y-%m-%dT%H:%M:%S%.6f%:z")
+                .strftime("%Y-%m-%dT%H:%M:%S%.6f%:z")
                 .to_string()
         )
     );
@@ -255,7 +255,8 @@ fn viewer_supports_configured_timestamp_formats() {
     viewer.set_format_options(format);
     let rendered = render_viewer(&mut viewer, 140, 3);
     assert!(
-        first_non_empty_row(&rendered).starts_with(&event.timestamp.format("[%H:%M]").to_string())
+        first_non_empty_row(&rendered)
+            .starts_with(&event.timestamp.strftime("[%H:%M]").to_string())
     );
 }
 
@@ -815,7 +816,7 @@ fn event_detail_renders_missing_source_location_and_missing_span_records() {
 
     let event = EventRecord {
         id: 7,
-        timestamp: chrono::Local::now(),
+        timestamp: jiff::ZonedDateTime::now(),
         level: Level(tracing::Level::ERROR),
         target: "synthetic::target".to_owned(),
         module_path: None,
@@ -840,7 +841,7 @@ fn event_detail_renders_missing_source_location_and_missing_span_records() {
 fn selected_detail_styles_missing_values() {
     let event = EventRecord {
         id: 7,
-        timestamp: chrono::Local::now(),
+        timestamp: jiff::ZonedDateTime::now(),
         level: Level(tracing::Level::ERROR),
         target: "synthetic::target".to_owned(),
         module_path: None,
