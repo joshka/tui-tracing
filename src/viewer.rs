@@ -31,7 +31,7 @@ use ratatui::widgets::{Paragraph, Widget};
 
 use crate::field::FieldMap;
 use crate::filter::TraceFilter;
-use crate::format::{FormatOptions, event_line};
+use crate::format::{FormatOptions, event_line, format_rfc3339};
 use crate::record::{EventId, EventRecord, SpanId, SpanRecord};
 use crate::store::{TraceSnapshot, TraceStore, TraceStoreStatus};
 
@@ -577,7 +577,7 @@ impl TraceEventDetail {
     pub fn text(&self) -> Text<'static> {
         let mut lines = vec![
             heading("Event"),
-            metadata_line("time", self.event.timestamp.to_rfc3339()),
+            metadata_line("time", format_rfc3339(&self.event.timestamp)),
             metadata_line("level", self.event.level.0.to_string()),
             metadata_line("target", self.event.target.clone()),
             optional_metadata_line("  module", self.event.module_path.as_deref()),

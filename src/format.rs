@@ -6,6 +6,7 @@
 //! inline context.
 
 use itertools::Itertools;
+use jiff::ZonedDateTime;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 
@@ -75,10 +76,20 @@ pub enum TimestampFormat {
     /// Full RFC 3339 timestamp with microsecond precision and local offset.
     Rfc3339,
 
-    /// Custom [`chrono`] format string.
+    /// Custom format string, using the directives in [`jiff::fmt::strtime`].
     ///
-    /// Invalid format strings do not fail rendering; they are rendered according
-    /// to [`chrono`]'s formatting behavior.
+    /// Invalid format strings do not fail rendering. Unrecognized directives are
+    /// rendered literally, so `%H:%M %!` renders as `12:04 %!`.
+    ///
+    /// Most directives match `chrono`, which earlier versions of this crate used.
+    /// These differ:
+    ///
+    /// - `%+` and `%v` are not supported. Use `%Y-%m-%dT%H:%M:%S%.f%:z` and `%e-%b-%Y`.
+    /// - `%f` and `%.f` drop trailing zeros. Use a fixed precision such as `%.3f` to keep columns
+    ///   aligned.
+    /// - `%Z` is the time zone abbreviation, such as `PDT`, instead of the offset. Use `%:z` for
+    ///   the offset.
+    /// - `%c`, `%x`, and `%r` have different layouts. Spell out the fields to control the layout.
     ///
     /// Use this when application layout has a specific timestamp convention. Keep
     /// the resulting width in mind because compact row truncation has less room
@@ -87,13 +98,31 @@ pub enum TimestampFormat {
 }
 
 impl TimestampFormat {
-    fn format(&self, timestamp: chrono::DateTime<chrono::Local>) -> String {
+    fn format(&self, timestamp: &ZonedDateTime) -> String {
         match self {
-            Self::ShortLocal => timestamp.format("%H:%M:%S%.3f").to_string(),
-            Self::Rfc3339 => timestamp.format("%Y-%m-%dT%H:%M:%S%.6f%:z").to_string(),
-            Self::Custom(format) => timestamp.format(format).to_string(),
+            Self::ShortLocal => timestamp.strftime("%H:%M:%S%.3f").to_string(),
+            Self::Rfc3339 => timestamp.strftime("%Y-%m-%dT%H:%M:%S%.6f%:z").to_string(),
+            Self::Custom(format) => timestamp.strftime(format).to_string(),
         }
     }
+}
+
+/// Formats a full RFC 3339 timestamp for selected-event detail.
+///
+/// Fractional seconds use the shortest of zero, three, six, or nine digits that
+/// loses no precision.
+pub(crate) fn format_rfc3339(timestamp: &ZonedDateTime) -> String {
+    let nanos = timestamp.subsec_nanosecond();
+    let format = if nanos == 0 {
+        "%Y-%m-%dT%H:%M:%S%:z"
+    } else if nanos % 1_000_000 == 0 {
+        "%Y-%m-%dT%H:%M:%S%.3f%:z"
+    } else if nanos % 1_000 == 0 {
+        "%Y-%m-%dT%H:%M:%S%.6f%:z"
+    } else {
+        "%Y-%m-%dT%H:%M:%S%.9f%:z"
+    };
+    timestamp.strftime(format).to_string()
 }
 
 pub(crate) fn event_line(
@@ -152,7 +181,7 @@ fn row_pieces(
 ) -> Vec<RowPiece> {
     let mut pieces = vec![
         RowPiece::styled(
-            options.timestamp_format.format(event.timestamp),
+            options.timestamp_format.format(&event.timestamp),
             Style::default().add_modifier(Modifier::DIM),
             RowPieceKind::Fixed,
         ),
@@ -415,7 +444,8 @@ fn level_color(level: Level) -> Color {
 
 #[cfg(test)]
 mod tests {
-    use chrono::Local;
+    use jiff::Timestamp;
+    use jiff::tz::{Offset, TimeZone};
 
     use super::*;
 
@@ -440,10 +470,52 @@ mod tests {
         assert_eq!(format_location(&event), None);
     }
 
+    #[test]
+    fn built_in_timestamp_formats_have_fixed_precision() {
+        let timestamp = timestamp_with_nanos(120_000_000);
+
+        assert_eq!(
+            TimestampFormat::ShortLocal.format(&timestamp),
+            "01:04:31.120"
+        );
+        assert_eq!(
+            TimestampFormat::Rfc3339.format(&timestamp),
+            "2026-07-04T01:04:31.120000-07:00"
+        );
+    }
+
+    #[test]
+    fn custom_timestamp_format_renders_invalid_directives_literally() {
+        let timestamp = timestamp_with_nanos(0);
+        let format = |format: &str| TimestampFormat::Custom(format.to_owned()).format(&timestamp);
+
+        assert_eq!(format("[%H:%M]"), "[01:04]");
+        assert_eq!(format("%H:%M %!"), "01:04 %!");
+        assert_eq!(format("%H:%M %"), "01:04 %");
+    }
+
+    #[test]
+    fn detail_timestamp_keeps_full_precision_in_groups_of_three_digits() {
+        for (nanos, expected) in [
+            (0, "2026-07-04T01:04:31-07:00"),
+            (120_000_000, "2026-07-04T01:04:31.120-07:00"),
+            (123_450_000, "2026-07-04T01:04:31.123450-07:00"),
+            (123_456_789, "2026-07-04T01:04:31.123456789-07:00"),
+        ] {
+            assert_eq!(format_rfc3339(&timestamp_with_nanos(nanos)), expected);
+        }
+    }
+
+    fn timestamp_with_nanos(nanos: i32) -> ZonedDateTime {
+        Timestamp::new(1_783_152_271, nanos)
+            .unwrap()
+            .to_zoned_datetime(TimeZone::fixed(Offset::constant(-7)))
+    }
+
     fn event_with_location(file: Option<&str>, line: Option<u32>) -> EventRecord {
         EventRecord {
             id: 0,
-            timestamp: Local::now(),
+            timestamp: ZonedDateTime::now(),
             level: Level(tracing::Level::INFO),
             target: "format_tests".to_owned(),
             module_path: None,
