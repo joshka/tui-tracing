@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0](https://github.com/joshka/tui-tracing/compare/v0.2.5...v0.3.0) - 2026-12-25
+
+### Added
+
+- [**breaking**] replace chrono with jiff ([#65](https://github.com/joshka/tui-tracing/pull/65))
+
+### Other
+
+- replace Dependabot with Renovate ([#68](https://github.com/joshka/tui-tracing/pull/68))
+
 ## [0.2.5](https://github.com/joshka/tui-tracing/compare/v0.2.4...v0.2.5) - 2026-06-27
 
 ### Other
