@@ -18,7 +18,7 @@ rustdoc-args = ["--cfg", "docsrs"]
 indexmap = "2.7"
 itertools = "0.14"
 jiff = "1.1.1"
-parking_lot = "0.12"
+parking_lot = "0.13"
 quanta = "0.12"
 ratatui = { version = "0.30", default-features = false }
 tracing = "0.1.12"
