@@ -16,7 +16,7 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
 indexmap = "2.7"
-itertools = "0.14"
+itertools = "0.16"
 jiff = "1.1.1"
 parking_lot = "0.12"
 quanta = "0.12"
