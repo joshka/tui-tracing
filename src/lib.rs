@@ -230,7 +230,7 @@
 //!
 //! # Compatibility
 //!
-//! - MSRV: Rust 1.88.
+//! - MSRV: Rust 1.95.
 //! - Ratatui: 0.30.
 //! - Backend: the public API is a Ratatui widget. The examples use crossterm through Ratatui's
 //!   `ratatui::run` helper.
