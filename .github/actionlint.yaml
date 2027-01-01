@@ -1,0 +1,4 @@
+# actionlint 1.7.12, the latest release, doesn't know this label yet. Remove once it does.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
