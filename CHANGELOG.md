@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0](https://github.com/joshka/tui-tracing/compare/v0.2.5...v0.3.0) - 2027-01-01
+
+### Added
+
+- [**breaking**] require Rust 1.95 and update parking_lot to 0.13 ([#77](https://github.com/joshka/tui-tracing/pull/77))
+- [**breaking**] replace chrono with jiff ([#65](https://github.com/joshka/tui-tracing/pull/65))
+
+### Other
+
+- Lock file maintenance ([#86](https://github.com/joshka/tui-tracing/pull/86))
+- Lock file maintenance ([#85](https://github.com/joshka/tui-tracing/pull/85))
+- Run CI on ubuntu-26.04 ([#84](https://github.com/joshka/tui-tracing/pull/84))
+- Update dtolnay/rust-toolchain digest to d915a31 ([#70](https://github.com/joshka/tui-tracing/pull/70))
+- Update DavidAnson/markdownlint-cli2-action action to v25 ([#83](https://github.com/joshka/tui-tracing/pull/83))
+- Update actions/create-github-app-token action to v3 ([#81](https://github.com/joshka/tui-tracing/pull/81))
+- Update actions/checkout action to v7 ([#80](https://github.com/joshka/tui-tracing/pull/80))
+- Update Rust crate tokio to v1.55.0 ([#79](https://github.com/joshka/tui-tracing/pull/79))
+- Update Rust crate quanta to 0.13 ([#78](https://github.com/joshka/tui-tracing/pull/78))
+- Update Rust crate itertools to 0.16 ([#75](https://github.com/joshka/tui-tracing/pull/75))
+- Let Renovate merge every passing update ([#74](https://github.com/joshka/tui-tracing/pull/74))
+- Update release-plz/action action to v0.5.149 ([#73](https://github.com/joshka/tui-tracing/pull/73))
+- Update cargo non-major ([#72](https://github.com/joshka/tui-tracing/pull/72))
+- replace Dependabot with Renovate ([#68](https://github.com/joshka/tui-tracing/pull/68))
+
 ## [0.2.5](https://github.com/joshka/tui-tracing/compare/v0.2.4...v0.2.5) - 2026-06-27
 
 ### Other
